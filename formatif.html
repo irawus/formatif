@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Asesmen Formatif PAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .question-card {
+            transition: all 0.3s ease;
+        }
+        .question-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-emerald-50 to-teal-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <header class="text-center mb-8 fade-in">
+            <div class="bg-white rounded-2xl shadow-lg p-8 border-t-4 border-emerald-600">
+                <h1 class="text-3xl font-bold text-emerald-800 mb-2">🕌 Kuis Asesmen Formatif</h1>
+                <h2 class="text-xl text-emerald-600 mb-4">Pendidikan Agama Islam</h2>
+                <p class="text-gray-600">Uji pemahaman Anda tentang konsep, tujuan, dan teknik asesmen formatif dalam pembelajaran PAI</p>
+            </div>
+        </header>
+
+        <!-- Form Identitas -->
+        <div id="identityForm" class="bg-white rounded-2xl shadow-lg p-8 mb-8 fade-in">
+            <h3 class="text-2xl font-semibold text-emerald-800 mb-6 flex items-center">
+                <span class="mr-3">👤</span>Data Mahasiswa
+            </h3>
+            <form id="studentForm" class="space-y-6">
+                <div>
+                    <label for="studentName" class="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap</label>
+                    <input type="text" id="studentName" required 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors"
+                           placeholder="Masukkan nama lengkap Anda">
+                </div>
+                <div>
+                    <label for="studentId" class="block text-sm font-medium text-gray-700 mb-2">Nomor Induk Mahasiswa (NIM)</label>
+                    <input type="text" id="studentId" required 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors"
+                           placeholder="Masukkan NIM Anda">
+                </div>
+                <button type="submit" 
+                        class="w-full bg-emerald-600 text-white py-3 px-6 rounded-lg hover:bg-emerald-700 transition-colors font-semibold text-lg">
+                    Mulai Kuis 🚀
+                </button>
+            </form>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quizContainer" class="hidden">
+            <!-- Progress Bar -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium text-emerald-700">Progress Kuis</span>
+                    <span id="progressText" class="text-sm font-medium text-emerald-700">1 / 10</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div id="progressBar" class="bg-emerald-600 h-3 rounded-full transition-all duration-300" style="width: 10%"></div>
+                </div>
+            </div>
+
+            <!-- Questions -->
+            <div id="questionsContainer"></div>
+
+            <!-- Navigation -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mt-8">
+                <div class="flex justify-between">
+                    <button id="prevBtn" class="bg-gray-500 text-white px-6 py-3 rounded-lg hover:bg-gray-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        ← Sebelumnya
+                    </button>
+                    <button id="nextBtn" class="bg-emerald-600 text-white px-6 py-3 rounded-lg hover:bg-emerald-700 transition-colors">
+                        Selanjutnya →
+                    </button>
+                    <button id="submitBtn" class="bg-teal-600 text-white px-6 py-3 rounded-lg hover:bg-teal-700 transition-colors hidden">
+                        Selesai & Lihat Nilai 📊
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result -->
+        <div id="resultContainer" class="hidden bg-white rounded-2xl shadow-lg p-8 text-center fade-in">
+            <div class="mb-6">
+                <div id="scoreIcon" class="text-6xl mb-4"></div>
+                <h3 class="text-2xl font-bold text-emerald-800 mb-2">Kuis Selesai!</h3>
+                <div id="studentInfo" class="text-gray-600 mb-4"></div>
+            </div>
+            <div id="scoreDisplay" class="text-4xl font-bold mb-6"></div>
+            <button onclick="location.reload()" 
+                    class="bg-emerald-600 text-white px-6 py-3 rounded-lg hover:bg-emerald-700 transition-colors">
+                Ulangi Kuis 🔄
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                type: 'true-false',
+                question: 'Asesmen formatif dalam pembelajaran PAI dilakukan hanya di akhir semester untuk menentukan nilai akhir siswa.',
+                stimulus: 'Pak Ahmad adalah guru PAI di SMA. Ia ingin meningkatkan kualitas pembelajaran dengan menerapkan asesmen yang tepat. Selama ini, ia hanya memberikan ujian tengah semester dan ujian akhir semester.',
+                answer: false,
+                explanation: 'Asesmen formatif dilakukan selama proses pembelajaran berlangsung, bukan hanya di akhir.'
+            },
+            {
+                type: 'multiple-choice',
+                question: 'Tujuan utama asesmen formatif dalam pembelajaran PAI adalah...',
+                stimulus: 'Bu Siti mengajar materi "Akhlak Mulia" di kelas VIII. Setelah menjelaskan konsep akhlak terpuji, ia ingin memastikan siswa memahami materi sebelum melanjutkan ke topik berikutnya.',
+                options: [
+                    'Memberikan nilai untuk rapor siswa',
+                    'Memantau dan memperbaiki proses pembelajaran',
+                    'Menentukan kelulusan siswa',
+                    'Membandingkan prestasi antar siswa'
+                ],
+                answer: 1
+            },
+            {
+                type: 'multiple-answer',
+                question: 'Karakteristik asesmen formatif dalam PAI meliputi... (Pilih semua yang benar)',
+                stimulus: 'Dalam pembelajaran PAI tentang "Shalat", guru ingin menerapkan asesmen yang dapat membantu siswa belajar lebih baik dan memberikan umpan balik yang konstruktif.',
+                options: [
+                    'Dilakukan secara berkelanjutan',
+                    'Memberikan umpan balik segera',
+                    'Berfokus pada perbaikan pembelajaran',
+                    'Hanya menggunakan tes tertulis'
+                ],
+                answers: [0, 1, 2]
+            },
+            {
+                type: 'matching',
+                question: 'Pasangkan teknik asesmen formatif dengan contoh penerapannya dalam pembelajaran PAI:',
+                stimulus: 'Guru PAI memiliki berbagai teknik untuk melakukan asesmen formatif. Setiap teknik memiliki cara penerapan yang berbeda sesuai dengan tujuan pembelajaran.',
+                leftItems: [
+                    'Observasi',
+                    'Kuis Singkat',
+                    'Diskusi Kelompok',
+                    'Refleksi Diri'
+                ],
+                rightItems: [
+                    'Siswa menuliskan pemahaman tentang hikmah shalat',
+                    'Mengamati praktik wudhu siswa',
+                    'Pertanyaan cepat tentang rukun Islam',
+                    'Membahas penerapan akhlak dalam kehidupan'
+                ],
+                correctMatches: [1, 2, 3, 0]
+            },
+            {
+                type: 'true-false',
+                question: 'Asesmen formatif dalam PAI harus selalu menggunakan instrumen yang kompleks dan memerlukan waktu lama untuk pelaksanaannya.',
+                stimulus: 'Pak Budi mengajar di sekolah dengan waktu pembelajaran PAI yang terbatas. Ia khawatir bahwa penerapan asesmen formatif akan mengurangi waktu untuk menyampaikan materi.',
+                answer: false
+            },
+            {
+                type: 'multiple-choice',
+                question: 'Instrumen asesmen formatif yang paling tepat untuk mengukur pemahaman siswa tentang bacaan Al-Quran adalah...',
+                stimulus: 'Dalam pembelajaran PAI materi "Membaca Al-Quran dengan Tajwid", guru ingin mengetahui kemampuan siswa dalam membaca ayat-ayat Al-Quran dengan benar.',
+                options: [
+                    'Tes tertulis tentang teori tajwid',
+                    'Praktik membaca langsung dengan penilaian rubrik',
+                    'Tugas menulis ayat-ayat Al-Quran',
+                    'Hafalan nama-nama hukum tajwid'
+                ],
+                answer: 1
+            },
+            {
+                type: 'multiple-answer',
+                question: 'Manfaat asesmen formatif bagi pembelajaran PAI adalah... (Pilih semua yang benar)',
+                stimulus: 'Setelah menerapkan asesmen formatif selama satu semester, Bu Rina melihat perubahan positif dalam pembelajaran PAI di kelasnya.',
+                options: [
+                    'Meningkatkan motivasi belajar siswa',
+                    'Membantu guru menyesuaikan strategi mengajar',
+                    'Mengurangi beban kerja guru',
+                    'Memberikan umpan balik untuk perbaikan'
+                ],
+                answers: [0, 1, 3]
+            },
+            {
+                type: 'matching',
+                question: 'Pasangkan jenis asesmen formatif dengan waktu pelaksanaannya:',
+                stimulus: 'Dalam satu unit pembelajaran PAI tentang "Zakat", guru merencanakan berbagai jenis asesmen formatif yang akan dilakukan pada waktu yang berbeda.',
+                leftItems: [
+                    'Pre-assessment',
+                    'Ongoing assessment',
+                    'Self-assessment',
+                    'Peer assessment'
+                ],
+                rightItems: [
+                    'Siswa saling menilai presentasi kelompok',
+                    'Sebelum memulai pembelajaran baru',
+                    'Siswa mengevaluasi pemahaman sendiri',
+                    'Selama proses pembelajaran berlangsung'
+                ],
+                correctMatches: [1, 3, 2, 0]
+            },
+            {
+                type: 'true-false',
+                question: 'Dalam asesmen formatif PAI, guru harus memberikan nilai numerik untuk setiap aktivitas yang dilakukan siswa.',
+                stimulus: 'Bu Maya baru menerapkan asesmen formatif dalam pembelajaran PAI. Ia bingung apakah setiap kegiatan asesmen harus diberi nilai angka seperti biasanya.',
+                answer: false
+            },
+            {
+                type: 'multiple-choice',
+                question: 'Strategi terbaik untuk memberikan umpan balik dalam asesmen formatif PAI adalah...',
+                stimulus: 'Setelah melakukan observasi praktik shalat siswa, Pak Doni ingin memberikan umpan balik yang efektif untuk membantu siswa memperbaiki gerakan dan bacaan shalat mereka.',
+                options: [
+                    'Memberikan kritik langsung di depan kelas',
+                    'Menunda umpan balik hingga akhir semester',
+                    'Memberikan umpan balik spesifik dan konstruktif secara individual',
+                    'Hanya memberikan nilai tanpa penjelasan'
+                ],
+                answer: 2
+            }
+        ];
+
+        let currentQuestion = 0;
+        let answers = {};
+        let studentName = '';
+        let studentId = '';
+
+        // Handle student form submission
+        document.getElementById('studentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            studentName = document.getElementById('studentName').value;
+            studentId = document.getElementById('studentId').value;
+            
+            document.getElementById('identityForm').classList.add('hidden');
+            document.getElementById('quizContainer').classList.remove('hidden');
+            
+            displayQuestion();
+        });
+
+        function displayQuestion() {
+            const question = questions[currentQuestion];
+            const container = document.getElementById('questionsContainer');
+            
+            let questionHTML = `
+                <div class="bg-white rounded-2xl shadow-lg p-8 question-card fade-in">
+                    <div class="mb-6">
+                        <div class="flex items-center mb-4">
+                            <span class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-sm font-medium mr-3">
+                                Soal ${currentQuestion + 1}
+                            </span>
+                            <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">
+                                ${getQuestionTypeLabel(question.type)}
+                            </span>
+                        </div>
+                        
+                        <div class="bg-gray-50 p-4 rounded-lg mb-4">
+                            <p class="text-gray-700 italic">${question.stimulus}</p>
+                        </div>
+                        
+                        <h4 class="text-lg font-semibold text-gray-800 mb-4">${question.question}</h4>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        ${generateQuestionOptions(question)}
+                    </div>
+                </div>
+            `;
+            
+            container.innerHTML = questionHTML;
+            updateProgress();
+            updateNavigation();
+        }
+
+        function getQuestionTypeLabel(type) {
+            const labels = {
+                'true-false': 'Benar/Salah',
+                'multiple-choice': 'Pilihan Ganda',
+                'multiple-answer': 'Jawaban Ganda',
+                'matching': 'Menjodohkan'
+            };
+            return labels[type];
+        }
+
+        function generateQuestionOptions(question) {
+            switch(question.type) {
+                case 'true-false':
+                    return `
+                        <label class="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                            <input type="radio" name="q${currentQuestion}" value="true" class="mr-3 text-emerald-600">
+                            <span>Benar</span>
+                        </label>
+                        <label class="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                            <input type="radio" name="q${currentQuestion}" value="false" class="mr-3 text-emerald-600">
+                            <span>Salah</span>
+                        </label>
+                    `;
+                
+                case 'multiple-choice':
+                    return question.options.map((option, index) => `
+                        <label class="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                            <input type="radio" name="q${currentQuestion}" value="${index}" class="mr-3 text-emerald-600">
+                            <span>${option}</span>
+                        </label>
+                    `).join('');
+                
+                case 'multiple-answer':
+                    return question.options.map((option, index) => `
+                        <label class="flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                            <input type="checkbox" name="q${currentQuestion}" value="${index}" class="mr-3 text-emerald-600">
+                            <span>${option}</span>
+                        </label>
+                    `).join('');
+                
+                case 'matching':
+                    return `
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h5 class="font-medium text-gray-700 mb-3">Kolom A:</h5>
+                                ${question.leftItems.map((item, index) => `
+                                    <div class="p-3 bg-emerald-50 rounded-lg mb-2 border border-emerald-200">
+                                        <span class="font-medium text-emerald-800">${index + 1}.</span> ${item}
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div>
+                                <h5 class="font-medium text-gray-700 mb-3">Kolom B:</h5>
+                                ${question.leftItems.map((_, index) => `
+                                    <div class="mb-2">
+                                        <select name="match${currentQuestion}_${index}" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
+                                            <option value="">Pilih jawaban untuk ${index + 1}</option>
+                                            ${question.rightItems.map((item, rightIndex) => `
+                                                <option value="${rightIndex}">${String.fromCharCode(97 + rightIndex)}. ${item}</option>
+                                            `).join('')}
+                                        </select>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+            }
+        }
+
+        function saveAnswer() {
+            const question = questions[currentQuestion];
+            
+            switch(question.type) {
+                case 'true-false':
+                case 'multiple-choice':
+                    const selected = document.querySelector(`input[name="q${currentQuestion}"]:checked`);
+                    if (selected) {
+                        answers[currentQuestion] = question.type === 'true-false' ? 
+                            selected.value === 'true' : parseInt(selected.value);
+                    }
+                    break;
+                
+                case 'multiple-answer':
+                    const selectedOptions = Array.from(document.querySelectorAll(`input[name="q${currentQuestion}"]:checked`))
+                        .map(input => parseInt(input.value));
+                    answers[currentQuestion] = selectedOptions;
+                    break;
+                
+                case 'matching':
+                    const matches = [];
+                    for (let i = 0; i < question.leftItems.length; i++) {
+                        const select = document.querySelector(`select[name="match${currentQuestion}_${i}"]`);
+                        if (select.value !== '') {
+                            matches[i] = parseInt(select.value);
+                        }
+                    }
+                    answers[currentQuestion] = matches;
+                    break;
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `${currentQuestion + 1} / ${questions.length}`;
+        }
+
+        function updateNavigation() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            prevBtn.disabled = currentQuestion === 0;
+            
+            if (currentQuestion === questions.length - 1) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+        }
+
+        function calculateScore() {
+            let score = 0;
+            
+            questions.forEach((question, index) => {
+                const userAnswer = answers[index];
+                
+                switch(question.type) {
+                    case 'true-false':
+                    case 'multiple-choice':
+                        if (userAnswer === question.answer) score++;
+                        break;
+                    
+                    case 'multiple-answer':
+                        if (userAnswer && arraysEqual(userAnswer.sort(), question.answers.sort())) {
+                            score++;
+                        }
+                        break;
+                    
+                    case 'matching':
+                        if (userAnswer && arraysEqual(userAnswer, question.correctMatches)) {
+                            score++;
+                        }
+                        break;
+                }
+            });
+            
+            return score;
+        }
+
+        function arraysEqual(a, b) {
+            return Array.isArray(a) && Array.isArray(b) && 
+                   a.length === b.length && a.every((val, i) => val === b[i]);
+        }
+
+        function showResult() {
+            const score = calculateScore();
+            const percentage = (score / questions.length) * 100;
+            
+            document.getElementById('quizContainer').classList.add('hidden');
+            document.getElementById('resultContainer').classList.remove('hidden');
+            
+            document.getElementById('studentInfo').innerHTML = `
+                <p><strong>Nama:</strong> ${studentName}</p>
+                <p><strong>NIM:</strong> ${studentId}</p>
+            `;
+            
+            let scoreColor, scoreIcon, scoreText;
+            if (percentage >= 80) {
+                scoreColor = 'text-green-600';
+                scoreIcon = '🎉';
+                scoreText = 'Excellent!';
+            } else if (percentage >= 70) {
+                scoreColor = 'text-blue-600';
+                scoreIcon = '👍';
+                scoreText = 'Good!';
+            } else if (percentage >= 60) {
+                scoreColor = 'text-yellow-600';
+                scoreIcon = '📚';
+                scoreText = 'Keep Learning!';
+            } else {
+                scoreColor = 'text-red-600';
+                scoreIcon = '💪';
+                scoreText = 'Need More Practice!';
+            }
+            
+            document.getElementById('scoreIcon').textContent = scoreIcon;
+            document.getElementById('scoreDisplay').innerHTML = `
+                <div class="${scoreColor}">
+                    <div class="text-2xl mb-2">${scoreText}</div>
+                    <div>Nilai: ${score}/${questions.length} (${percentage.toFixed(1)}%)</div>
+                </div>
+            `;
+        }
+
+        // Event listeners
+        document.getElementById('prevBtn').addEventListener('click', function() {
+            if (currentQuestion > 0) {
+                saveAnswer();
+                currentQuestion--;
+                displayQuestion();
+            }
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', function() {
+            if (currentQuestion < questions.length - 1) {
+                saveAnswer();
+                currentQuestion++;
+                displayQuestion();
+            }
+        });
+
+        document.getElementById('submitBtn').addEventListener('click', function() {
+            saveAnswer();
+            showResult();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98fd97f6d53ef460',t:'MTc2MDY4MTAxNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
